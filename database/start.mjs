@@ -4,10 +4,20 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const here = dirname(fileURLToPath(import.meta.url))
+const envFile = join(here, ".env")
+
+if (existsSync(envFile)) {
+  process.loadEnvFile(envFile)
+}
+
 const dataDir = process.env.PGDATA_DIR || join(here, "data")
 const port = Number(process.env.PGPORT || 5432)
 const user = process.env.PGUSER || "bilalshop"
-const password = process.env.PGPASSWORD || "bilalshop"
+const password = process.env.PGPASSWORD
+
+if (!password || password.length < 16) {
+  throw new Error("Définissez PGPASSWORD avec au moins 16 caractères.")
+}
 const database = process.env.PGDATABASE || "bilal_shop"
 
 const postgres = new EmbeddedPostgres({
@@ -35,7 +45,7 @@ if (isFirstRun) {
   console.log(`Base de données "${database}" créée`)
 }
 
-console.log(`PostgreSQL prêt : postgres://${user}:${password}@localhost:${port}/${database}`)
+console.log(`PostgreSQL prêt sur localhost:${port}/${database} avec l’utilisateur ${user}`)
 
 const stop = async () => {
   await postgres.stop()

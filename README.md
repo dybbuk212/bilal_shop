@@ -1,64 +1,82 @@
 # Bilal Shop
 
-Boutique d’épicerie en ligne pour Bilal Shop à Tanger, avec catalogue en français, prix en MAD, livraison, retrait en magasin et paiement à la livraison.
+Monorepo Yarn pour la boutique d’épicerie Bilal Shop à Tanger : catalogue en français, prix en MAD, livraison, retrait en magasin et paiement à la livraison.
 
-## Déploiement Cloudflare
-
-Le guide complet est disponible dans `DEPLOIEMENT-CLOUDFLARE.md`. Le storefront utilise Cloudflare Workers/OpenNext ; le backend Medusa, PostgreSQL et Redis sont déployés séparément.
-
-## Applications
+## Structure
 
 - `backend/` : API Medusa 2.24 et administration sur le port `9000`.
 - `storefront/` : boutique Next.js sur le port `8000`.
 - `database/` : PostgreSQL local autonome pour le développement.
-- `brand/` : logos extraits du document OMPIC fourni et visuels de la boutique.
+- `brand/` : logos et visuels de la boutique.
+- `package.json` : workspaces et commandes communes.
+- `yarn.lock` : lockfile unique pour les trois applications.
+
+## Installation
+
+Prérequis : Node.js 22.22 ou supérieur et Corepack.
+
+```bash
+corepack enable
+yarn install --immutable
+```
+
+Ne lancez pas d’installation npm ou Yarn séparée dans les workspaces.
 
 ## Démarrage local
-
-Prérequis : Node.js 22.22 ou supérieur. Les deux applications utilisent Yarn 4, fourni dans leurs répertoires `.yarn/`.
 
 ### 1. Base de données
 
 ```bash
-cd database
-npm install
-npm start
+cp database/.env.example database/.env
+# Remplacer PGPASSWORD par un secret local d’au moins 16 caractères.
+yarn dev:database
 ```
 
-PostgreSQL écoute sur `localhost:5432` avec la base `bilal_shop`. Ce serveur autonome est réservé au développement.
+Le mot de passe n’a pas de valeur par défaut et n’est jamais affiché dans les logs. Conservez le même `database/.env` entre les redémarrages.
 
 ### 2. Backend Medusa
 
 Dans un second terminal :
 
 ```bash
-cd backend
-cp .env.template .env
-# Renseigner JWT_SECRET et COOKIE_SECRET avec des valeurs aléatoires.
-yarn install
-npx medusa db:migrate
+cp backend/.env.template backend/.env
+# Renseigner DATABASE_URL avec le même mot de passe, JWT_SECRET et COOKIE_SECRET.
+yarn workspace @bilal-shop/backend exec medusa db:migrate
 yarn seed
-npx medusa user -e admin@bilalshop.ma -p 'remplacer-par-un-mot-de-passe'
-yarn dev
+yarn workspace @bilal-shop/backend exec medusa user -e admin@bilalshop.ma -p 'remplacer-par-un-mot-de-passe'
+yarn dev:backend
 ```
 
 Le seed doit être exécuté sur une base vierge : il s’arrête si la région `Maroc` existe déjà. Il crée la région, le canal de vente, les stocks, les options de livraison et le catalogue.
 
-L’administration est disponible sur `http://localhost:9000/app`. Pour l’aperçu déjà configuré, le compte est `admin@bilalshop.ma` et le mot de passe généré se trouve dans `backend/.admin-password.local`.
+L’administration est disponible sur `http://localhost:9000/app`.
 
 ### 3. Storefront Next.js
 
 Dans un troisième terminal :
 
 ```bash
-cd storefront
-cp .env.template .env
+cp storefront/.env.template storefront/.env
 # Reporter la clé publique affichée à la fin du seed.
-yarn install
-yarn dev
+yarn dev:storefront
 ```
 
 La boutique est disponible sur `http://localhost:8000/ma`.
+
+## Cloudflare Workers
+
+Le guide complet est disponible dans `DEPLOIEMENT-CLOUDFLARE.md`. Le storefront utilise Cloudflare Workers/OpenNext ; Medusa, PostgreSQL et Redis sont déployés séparément.
+
+Pour **Workers Builds avec GitHub**, laisser **Root directory** vide et utiliser :
+
+```text
+Project name: bilal-shop-storefront
+Build command: yarn cloudflare:build
+Deploy command: yarn cloudflare:deploy:only
+Preview command: yarn workspace @bilal-shop/storefront exec wrangler preview
+```
+
+Ces commandes exécutent OpenNext dans `storefront/`, où se trouvent `open-next.config.ts` et `wrangler.jsonc`.
 
 ## Configuration importante
 
@@ -74,11 +92,19 @@ Les 18 produits, leurs prix et leurs stocks sont des données de démonstration 
 
 Des commandes de test existent dans l’administration pour valider la livraison et le retrait. Elles utilisent des adresses e-mail de test et doivent être supprimées avant la mise en ligne.
 
+## Sécurité
+
+```bash
+yarn audit
+```
+
+L’audit récursif npm ne remonte aucune vulnérabilité connue après installation du lockfile. Voir `SECURITE.md` pour les corrections et la resynchronisation des alertes Dependabot.
+
 ## Avant la production
 
 - Remplacer les secrets, le mot de passe administrateur et les données de démonstration.
 - Utiliser un PostgreSQL et un Redis gérés ; configurer les modules Redis de production.
-- Remplacer le stockage local des fichiers par un stockage objet durable, comme S3.
+- Remplacer le stockage local des fichiers par un stockage objet durable, comme S3 ou Cloudflare R2.
 - Retirer `FRAME_ANCESTORS` et `COOKIE_SAMESITE=none`, sauf si une intégration précise les exige.
 - Définir des CORS limités aux domaines réels de la boutique et de l’administration.
 - Faire valider les textes légaux, les prix, les stocks, les zones et les délais de livraison.
@@ -88,11 +114,9 @@ Des commandes de test existent dans l’administration pour valider la livraison
 ## Vérifications
 
 ```bash
-cd backend
-npx medusa build
-
-cd ../storefront
-yarn build
+yarn build:backend
+yarn build:storefront
+yarn cloudflare:build
+yarn workspace @bilal-shop/storefront lint
+yarn audit
 ```
-
-Pour le backend compilé, suivre le processus de déploiement Medusa : les fichiers de production se trouvent dans `backend/.medusa/server/`.

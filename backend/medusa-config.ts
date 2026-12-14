@@ -3,6 +3,12 @@ import { loadEnv, defineConfig } from "@medusajs/framework/utils"
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
 const backendUrl = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"
+const jwtSecret = process.env.JWT_SECRET
+const cookieSecret = process.env.COOKIE_SECRET
+
+if (!jwtSecret || !cookieSecret) {
+  throw new Error("JWT_SECRET et COOKIE_SECRET doivent être définis.")
+}
 
 const frameAncestors = (process.env.FRAME_ANCESTORS || "")
   .split(",")
@@ -23,8 +29,8 @@ module.exports = defineConfig({
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,
       authCors: process.env.AUTH_CORS!,
-      jwtSecret: process.env.JWT_SECRET || "supersecret",
-      cookieSecret: process.env.COOKIE_SECRET || "supersecret",
+      jwtSecret,
+      cookieSecret,
       ...(frameAncestors.length
         ? { securityHeaders: { frameAncestors } }
         : {}),

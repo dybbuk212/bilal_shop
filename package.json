@@ -1,0 +1,39 @@
+{
+  "name": "bilal-shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monorepo Bilal Shop : Medusa, storefront Next.js et PostgreSQL local.",
+  "workspaces": [
+    "backend",
+    "storefront",
+    "database"
+  ],
+  "scripts": {
+    "dev:backend": "yarn workspace @bilal-shop/backend dev",
+    "dev:storefront": "yarn workspace @bilal-shop/storefront dev",
+    "dev:database": "yarn workspace @bilal-shop/database start",
+    "build:backend": "yarn workspace @bilal-shop/backend build",
+    "build:storefront": "yarn workspace @bilal-shop/storefront build",
+    "cloudflare:build": "yarn workspace @bilal-shop/storefront cloudflare:build",
+    "cloudflare:preview": "yarn workspace @bilal-shop/storefront cloudflare:preview",
+    "cloudflare:deploy": "yarn workspace @bilal-shop/storefront cloudflare:deploy",
+    "seed": "yarn workspace @bilal-shop/backend seed",
+    "audit": "yarn npm audit --recursive --all --no-deprecations",
+    "cloudflare:deploy:only": "yarn workspace @bilal-shop/storefront cloudflare:deploy:only"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "packageManager": "yarn@4.12.0",
+  "resolutions": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "postcss": "8.5.35",
+    "tar": "8.1.8",
+    "terser": "5.51.4",
+    "test-exclude": "8.0.0",
+    "glob@npm:^13.0.6": "14.0.9",
+    "minimatch@npm:^10.2.2": "11.0.13",
+    "ajv@npm:~8.13.0": "8.20.0"
+  }
+}

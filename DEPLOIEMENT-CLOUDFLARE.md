@@ -27,16 +27,16 @@ Pour un staging, ajouter uniquement son origine exacte, par exemple `https://sta
 5. Installer, compiler et migrer :
 
 ```bash
-cd backend
+corepack enable
 yarn install --immutable
-yarn build
-yarn predeploy
+yarn build:backend
+yarn workspace @bilal-shop/backend predeploy
 ```
 
 6. Démarrer depuis le build standalone :
 
 ```bash
-cd .medusa/server
+cd backend/.medusa/server
 npm install
 npm run start
 ```
@@ -48,9 +48,8 @@ Le fournisseur doit exécuter aussi le worker Medusa si des jobs ou subscribers 
 Sur une base vierge uniquement :
 
 ```bash
-cd backend
 yarn seed
-npx medusa user -e admin@bilalshop.ma -p 'remplacer-par-un-mot-de-passe-fort'
+yarn workspace @bilal-shop/backend exec medusa user -e admin@bilalshop.ma -p 'remplacer-par-un-mot-de-passe-fort'
 ```
 
 Le seed crée le canal de vente, la région Maroc et une clé `pk_...` déjà liée au canal. Sur une base existante, vérifier dans **Settings → Publishable API Keys** que la clé de production est associée au canal **Bilal Shop Maroc**. Ne jamais relancer le seed sur une base déjà initialisée.
@@ -62,11 +61,11 @@ Les images locales ne sont pas un stockage de production durable. Utiliser un di
 Prérequis : Node.js 22.22 ou supérieur et un compte Cloudflare.
 
 ```bash
-cd storefront
+corepack enable
 yarn install --immutable
-npx wrangler login
-npx wrangler r2 bucket create bilal-shop-next-cache
-npx wrangler d1 create bilal-shop-next-tags
+yarn workspace @bilal-shop/storefront exec wrangler login
+yarn workspace @bilal-shop/storefront exec wrangler r2 bucket create bilal-shop-next-cache
+yarn workspace @bilal-shop/storefront exec wrangler d1 create bilal-shop-next-tags
 ```
 
 La commande D1 affiche un `database_id`. Le reporter dans `storefront/wrangler.jsonc` à la place de `00000000-0000-0000-0000-000000000000`.
@@ -106,8 +105,7 @@ Pour un build local de production, copier le template vers `.env.production`, re
 Build Next.js classique :
 
 ```bash
-cd storefront
-yarn build
+yarn build:storefront
 ```
 
 Build du bundle Cloudflare :
@@ -118,14 +116,14 @@ yarn cloudflare:build
 
 ### Correctif Sharp inclus
 
-Le patch `.yarn/patches/@opennextjs-cloudflare-npm-1.21.0-d526b642fd.patch` ajoute `sharp` aux dépendances externes du serveur OpenNext. Il évite l’échec de résolution de Sharp pendant le bundling du Worker. Il est déjà référencé dans `package.json` et `yarn.lock`, puis appliqué automatiquement par `yarn install --immutable`.
+Le patch `.yarn/patches/@opennextjs-cloudflare-npm-1.21.0-d526b642fd.patch` ajoute `sharp` aux dépendances externes du serveur OpenNext. Il évite l’échec de résolution de Sharp pendant le bundling du Worker. Il est déjà référencé dans `storefront/package.json` et le `yarn.lock` racine, puis appliqué automatiquement par `yarn install --immutable`.
 
-Conserver les dossiers `.yarn/releases/` et `.yarn/patches/` lors de l’import du ZIP ou du dépôt. Le fichier `.gitignore` du storefront contient les exceptions nécessaires.
+Conserver les dossiers `.yarn/releases/` et `.yarn/patches/` lors de l’import du ZIP ou du dépôt. Le `.gitignore` racine contient les exceptions nécessaires.
 
 Preview locale dans le runtime Workers :
 
 ```bash
-cp .dev.vars.example .dev.vars
+cp storefront/.dev.vars.example storefront/.dev.vars
 yarn cloudflare:preview
 ```
 
@@ -136,6 +134,21 @@ yarn cloudflare:deploy
 ```
 
 Le script utilise `--keep-vars` pour conserver les variables configurées dans le dashboard. Associer ensuite le domaine `bilalshop.ma` au Worker dans Cloudflare. Ajouter `www.bilalshop.ma` avec une redirection vers le domaine principal.
+
+### Workers Builds avec GitHub
+
+Pour l’écran **Set up your application**, laisser **Root directory** vide afin que Cloudflare installe le lockfile Yarn racine. Utiliser exactement :
+
+```text
+Project name: bilal-shop-storefront
+Build command: yarn cloudflare:build
+Deploy command: yarn cloudflare:deploy:only
+Preview command: yarn workspace @bilal-shop/storefront exec wrangler preview
+```
+
+Le script de déploiement `cloudflare:deploy:only` ne relance pas le build déjà exécuté par Cloudflare. Les commandes de workspace démarrent dans `storefront/` : le fichier `open-next.config.ts` y est donc correctement détecté. Ne pas utiliser `npx @opennextjs/cloudflare build` à la racine du monorepo.
+
+Les **Build variables and secrets** sont nécessaires au build. Ajouter aussi les variables d’exécution dans **Settings → Variables & Secrets** après la création du Worker.
 
 ## 5. Règles réseau et cache
 
