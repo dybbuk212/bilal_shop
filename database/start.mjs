@@ -1,0 +1,46 @@
+import EmbeddedPostgres from "embedded-postgres"
+import { existsSync } from "node:fs"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+
+const here = dirname(fileURLToPath(import.meta.url))
+const dataDir = process.env.PGDATA_DIR || join(here, "data")
+const port = Number(process.env.PGPORT || 5432)
+const user = process.env.PGUSER || "bilalshop"
+const password = process.env.PGPASSWORD || "bilalshop"
+const database = process.env.PGDATABASE || "bilal_shop"
+
+const postgres = new EmbeddedPostgres({
+  databaseDir: dataDir,
+  user,
+  password,
+  port,
+  persistent: true,
+  initdbFlags: ["--encoding=UTF8", "--locale=C.UTF-8"],
+  onLog: (message) => process.stdout.write(`${message}`.trimEnd() + "\n"),
+  onError: (message) => process.stderr.write(`${message}`.trimEnd() + "\n"),
+})
+
+const isFirstRun = !existsSync(join(dataDir, "PG_VERSION"))
+
+if (isFirstRun) {
+  console.log(`Initialisation de PostgreSQL dans ${dataDir}`)
+  await postgres.initialise()
+}
+
+await postgres.start()
+
+if (isFirstRun) {
+  await postgres.createDatabase(database)
+  console.log(`Base de données "${database}" créée`)
+}
+
+console.log(`PostgreSQL prêt : postgres://${user}:${password}@localhost:${port}/${database}`)
+
+const stop = async () => {
+  await postgres.stop()
+  process.exit(0)
+}
+
+process.on("SIGINT", stop)
+process.on("SIGTERM", stop)
