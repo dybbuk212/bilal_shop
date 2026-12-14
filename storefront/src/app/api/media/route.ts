@@ -27,15 +27,10 @@ export async function GET(request: NextRequest) {
     return new Response("Source non autorisée", { status: 403 })
   }
 
-  const response = await fetch(sourceUrl, { cache: "force-cache" })
-
-  if (!response.ok || !response.body) {
-    return new Response("Image introuvable", { status: response.status })
-  }
-
-  return new Response(response.body, {
+  return new Response(null, {
+    status: 307,
     headers: {
-      "Content-Type": response.headers.get("content-type") || "image/jpeg",
+      Location: sourceUrl.toString(),
       "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
     },
   })
