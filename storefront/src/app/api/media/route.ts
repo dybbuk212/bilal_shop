@@ -27,12 +27,7 @@ export async function GET(request: NextRequest) {
     return new Response("Source non autorisée", { status: 403 })
   }
 
-  const internalBackendUrl = process.env.MEDUSA_BACKEND_URL || publicBackendUrl
-  const internalUrl = new URL(
-    `${sourceUrl.pathname}${sourceUrl.search}`,
-    internalBackendUrl
-  )
-  const response = await fetch(internalUrl, { cache: "force-cache" })
+  const response = await fetch(sourceUrl, { cache: "force-cache" })
 
   if (!response.ok || !response.body) {
     return new Response("Image introuvable", { status: response.status })
