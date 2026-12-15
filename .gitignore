@@ -8,6 +8,7 @@ database/data/
 .env.*
 !.env.template
 !.env.*.example
+!storefront/.env.production
 .dev.vars
 !.dev.vars.example
 .admin-password.local

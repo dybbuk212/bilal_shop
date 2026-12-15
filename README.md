@@ -69,7 +69,7 @@ Le guide complet est disponible dans `DEPLOIEMENT-CLOUDFLARE.md`. Le storefront 
 
 Deux modes sont disponibles :
 
-- `STOREFRONT_INFRASTRUCTURE_ONLY=true` : aperçu sur `https://bilal-shop-storefront.jkharchafi.workers.dev`, sans clé ni backend Medusa, avec page de statut et API images.
+- `STOREFRONT_INFRASTRUCTURE_ONLY=true` : aperçu sur `https://bilal-shop-storefront.jkharchafi.workers.dev`, sans clé ni backend Medusa, avec page de statut et API images. Les valeurs publiques sont déjà dans `storefront/.env.production`, donc le build fonctionne sans variable de build dans le dashboard.
 - `STOREFRONT_INFRASTRUCTURE_ONLY=false` : boutique complète avec le backend Medusa HTTPS et sa vraie clé publishable.
 
 Les bindings `DB`, `IMAGE_BUCKET`, `VECTORIZE` et `AI` permettent de téléverser une image, stocker ses métadonnées dans D1, ses octets dans R2 et son embedding dans Vectorize. L’upload exige le secret Bearer `IMAGES_UPLOAD_TOKEN`.

@@ -17,7 +17,7 @@ Le lockfile Yarn commun couvre le backend, le storefront et la base PostgreSQL l
 - Suppression des outils inutilisés `rclone.js` et `yalc`, qui introduisaient des dépendances vulnérables.
 - Suppression des valeurs de secours `supersecret` : Medusa exige maintenant `JWT_SECRET` et `COOKIE_SECRET`.
 - Suppression du mot de passe PostgreSQL par défaut : `PGPASSWORD` est obligatoire et le mot de passe n’est plus écrit dans les logs.
-- Les fichiers `.env`, les mots de passe locaux et les données PostgreSQL sont exclus du dépôt et du ZIP.
+- Les fichiers `.env` locaux, les mots de passe et les données PostgreSQL sont exclus du dépôt et du ZIP. Seul `storefront/.env.production` est inclus : il contient exclusivement les valeurs publiques de l’aperçu, sans clé Medusa ni secret.
 - Suppression complète de la route `/api/media` signalée par CodeQL : le serveur ne construit plus de requête sortante à partir d’une URL fournie par le visiteur.
 - Uploads `/api/images` protégés par un secret Bearer, limités à 5 Mio et aux signatures JPEG, PNG et WebP.
 - Requêtes D1 paramétrées, validation UUID, en-tête `nosniff` et nettoyage R2/D1 après un échec d’indexation.

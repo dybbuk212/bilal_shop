@@ -119,7 +119,7 @@ Les **Build variables and secrets** et les **Variables and Secrets** du Worker s
 
 ### Variables pour l’aperçu sans Medusa
 
-Dans **Settings → Builds → Build variables and secrets** :
+Le fichier public `storefront/.env.production` contient déjà ces valeurs et permet le build même lorsque **Build variables** affiche **None**. Vous pouvez les surcharger dans **Settings → Builds → Build variables and secrets** :
 
 ```env
 STOREFRONT_INFRASTRUCTURE_ONLY=true
@@ -152,7 +152,7 @@ NEXT_PUBLIC_IMAGE_UNOPTIMIZED=true
 
 Conserver `IMAGES_UPLOAD_TOKEN` et `REVALIDATE_SECRET` comme secrets d’exécution. La clé publishable `pk_...` est publique par nature, mais doit être limitée au bon canal de vente.
 
-Pour un build local de production, copier `storefront/.env.cloudflare.example` vers `storefront/.env.production`, renseigner les valeurs et ne pas committer ce fichier.
+`storefront/.env.production` est commité uniquement pour les valeurs publiques de l’aperçu. Ne jamais y ajouter `IMAGES_UPLOAD_TOKEN`, `REVALIDATE_SECRET`, des mots de passe ou des secrets Medusa. Pour la boutique complète, les variables du dashboard peuvent remplacer ces valeurs, notamment `STOREFRONT_INFRASTRUCTURE_ONLY=false`.
 
 ## 5. Tester et déployer
 
