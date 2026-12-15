@@ -25,6 +25,10 @@
     {
       "binding": "IMAGE_BUCKET",
       "bucket_name": "bilal-shop-images"
+    },
+    {
+      "binding": "IMAGES",
+      "bucket_name": "bilal-shop-images"
     }
   ],
   "durable_objects": {
@@ -55,13 +59,13 @@
       "database_id": "a7491853-6980-4554-809d-352628489678"
     }
   ],
+  "ai": {
+    "binding": "AI"
+  },
   "vectorize": [
     {
       "binding": "VECTORIZE",
       "index_name": "bilal-shop-images-index"
     }
-  ],
-  "ai": {
-    "binding": "AI"
-  }
+  ]
 }
