@@ -10,6 +10,21 @@ const regionMapCache = {
   regionMapUpdated: Date.now(),
 }
 
+function getBackendOrigin() {
+  const configuredOrigin = BACKEND_URL?.replace(/\/+$/, "")
+
+  switch (configuredOrigin) {
+    case "http://localhost:9000":
+      return "http://localhost:9000"
+    case "https://api.bilalshop.ma":
+      return "https://api.bilalshop.ma"
+    default:
+      throw new Error(
+        "Middleware.ts: MEDUSA_BACKEND_URL must be http://localhost:9000 or https://api.bilalshop.ma."
+      )
+  }
+}
+
 async function getRegionMap(cacheId: string) {
   const { regionMap, regionMapUpdated } = regionMapCache
 
@@ -24,7 +39,7 @@ async function getRegionMap(cacheId: string) {
     regionMapUpdated < Date.now() - 3600 * 1000
   ) {
     // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
-    const { regions } = await fetch(`${BACKEND_URL}/store/regions`, {
+    const { regions } = await fetch(`${getBackendOrigin()}/store/regions`, {
       headers: {
         "x-publishable-api-key": PUBLISHABLE_API_KEY!,
       },
