@@ -5,7 +5,7 @@ Monorepo Yarn pour la boutique d’épicerie Bilal Shop à Tanger : catalogue en
 ## Structure
 
 - `backend/` : API Medusa 2.24 et administration sur le port `9000`.
-- `storefront/` : boutique Next.js sur le port `8000`.
+- `storefront/` : boutique Next.js sur le port `8000`, API images D1/R2/Vectorize et configuration Workers.
 - `database/` : PostgreSQL local autonome pour le développement.
 - `brand/` : logos et visuels de la boutique.
 - `package.json` : workspaces et commandes communes.
@@ -67,6 +67,13 @@ La boutique est disponible sur `http://localhost:8000/ma`.
 
 Le guide complet est disponible dans `DEPLOIEMENT-CLOUDFLARE.md`. Le storefront utilise Cloudflare Workers/OpenNext ; Medusa, PostgreSQL et Redis sont déployés séparément.
 
+Deux modes sont disponibles :
+
+- `STOREFRONT_INFRASTRUCTURE_ONLY=true` : aperçu sur `https://bilal-shop-storefront.jkharchafi.workers.dev`, sans clé ni backend Medusa, avec page de statut et API images.
+- `STOREFRONT_INFRASTRUCTURE_ONLY=false` : boutique complète avec le backend Medusa HTTPS et sa vraie clé publishable.
+
+Les bindings `DB`, `IMAGE_BUCKET`, `VECTORIZE` et `AI` permettent de téléverser une image, stocker ses métadonnées dans D1, ses octets dans R2 et son embedding dans Vectorize. L’upload exige le secret Bearer `IMAGES_UPLOAD_TOKEN`.
+
 Pour **Workers Builds avec GitHub**, laisser **Root directory** vide et utiliser :
 
 ```text
@@ -76,12 +83,14 @@ Deploy command: yarn cloudflare:deploy:only
 Preview command: yarn workspace @bilal-shop/storefront exec wrangler preview
 ```
 
-Ces commandes exécutent OpenNext dans `storefront/`, où se trouvent `open-next.config.ts` et `wrangler.jsonc`. La base D1 `bilal-shop-storefront` est liée avec `NEXT_TAG_CACHE_D1` pour le cache Next.js ; elle ne remplace pas le PostgreSQL de Medusa.
+Ces commandes exécutent OpenNext dans `storefront/`, où se trouvent `open-next.config.ts` et `wrangler.jsonc`. La base D1 `bilal-shop-storefront` est liée avec `NEXT_TAG_CACHE_D1` pour le cache Next.js ; `bilal-shop-db` contient uniquement les métadonnées des images. Aucune de ces bases ne remplace le PostgreSQL de Medusa.
 
 ## Configuration importante
 
 - `MEDUSA_BACKEND_URL` côté storefront est l’URL joignable par le serveur Next.js.
-- `NEXT_PUBLIC_MEDUSA_BACKEND_URL` est l’URL publique utilisée par le navigateur et les images.
+- `NEXT_PUBLIC_MEDUSA_BACKEND_URL` est l’URL publique utilisée par le navigateur et les images en mode boutique complète.
+- `IMAGES_UPLOAD_TOKEN` est obligatoire pour `POST /api/images` ; les lectures et recherches sont publiques.
+- `storefront/schema.sql` s’applique à `bilal-shop-db` avec Wrangler, comme indiqué dans le guide Cloudflare.
 - Les images Medusa sont chargées directement depuis leur URL publique ; aucun proxy serveur ne relaie une URL fournie par le visiteur.
 - Les prix sont formatés avec la locale `fr-MA`.
 - Le fournisseur Medusa `pp_system_default` est présenté comme un paiement à la livraison.
@@ -103,6 +112,7 @@ L’audit récursif npm ne remonte aucune vulnérabilité connue après installa
 ## Avant la production
 
 - Remplacer les secrets, le mot de passe administrateur et les données de démonstration.
+- Créer `IMAGES_UPLOAD_TOKEN` et `REVALIDATE_SECRET` comme secrets Cloudflare distincts.
 - Utiliser un PostgreSQL et un Redis gérés ; configurer les modules Redis de production.
 - Remplacer le stockage local des fichiers par un stockage objet durable, comme S3 ou Cloudflare R2.
 - Retirer `FRAME_ANCESTORS` et `COOKIE_SAMESITE=none`, sauf si une intégration précise les exige.

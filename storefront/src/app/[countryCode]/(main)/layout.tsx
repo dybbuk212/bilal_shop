@@ -14,6 +14,10 @@ export const metadata: Metadata = {
 }
 
 export default async function PageLayout(props: { children: React.ReactNode }) {
+  if (process.env.STOREFRONT_INFRASTRUCTURE_ONLY === "true") {
+    return <>{props.children}</>
+  }
+
   const customer = await retrieveCustomer()
   const cart = await retrieveCart()
   let shippingOptions: StoreCartShippingOption[] = []

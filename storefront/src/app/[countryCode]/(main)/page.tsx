@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import Image from "next/image"
 
 import { listCategories } from "@lib/data/categories"
 import { listCollections } from "@lib/data/collections"
@@ -17,6 +18,37 @@ export const metadata: Metadata = {
 export default async function Home(props: {
   params: Promise<{ countryCode: string }>
 }) {
+  if (process.env.STOREFRONT_INFRASTRUCTURE_ONLY === "true") {
+    return (
+      <section className="flex min-h-screen items-center justify-center bg-[#fffdf9] px-6 py-16">
+        <div className="w-full max-w-2xl rounded-[2rem] border border-[#e9e0d8] bg-white p-8 text-center shadow-sm small:p-12">
+          <Image
+            src="/images/logo-bilal-shop.png"
+            alt="Bilal Shop"
+            width={76}
+            height={94}
+            className="mx-auto h-20 w-auto"
+          />
+          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-[#b6202e]">
+            Cloudflare Workers
+          </p>
+          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-[#292321]">
+            Bilal Shop est prêt pour les tests.
+          </h1>
+          <p className="mx-auto mt-5 max-w-lg leading-7 text-[#6f625a]">
+            D1, R2, Vectorize et Workers AI sont configurés. Le catalogue et le panier Medusa seront activés après la connexion du backend de production.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm font-medium text-[#6f625a]">
+            <span className="rounded-full bg-[#f5f0eb] px-4 py-2">D1 · métadonnées</span>
+            <span className="rounded-full bg-[#f5f0eb] px-4 py-2">R2 · images</span>
+            <span className="rounded-full bg-[#f5f0eb] px-4 py-2">Vectorize · recherche</span>
+          </div>
+          <p className="mt-8 text-xs text-[#8c7b70]">Mode aperçu infrastructure actif</p>
+        </div>
+      </section>
+    )
+  }
+
   const params = await props.params
   const { countryCode } = params
 

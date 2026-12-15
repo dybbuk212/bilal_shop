@@ -69,4 +69,6 @@ const nextConfig = {
 module.exports = nextConfig
 
 const { initOpenNextCloudflareForDev } = require("@opennextjs/cloudflare")
-initOpenNextCloudflareForDev()
+initOpenNextCloudflareForDev({
+  remoteBindings: process.env.CLOUDFLARE_REMOTE_BINDINGS === "true",
+})

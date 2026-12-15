@@ -104,6 +104,16 @@ async function getCountryCode(
  * Middleware to handle region selection and onboarding status.
  */
 export async function middleware(request: NextRequest) {
+  if (process.env.STOREFRONT_INFRASTRUCTURE_ONLY === "true") {
+    const previewPath = `/${process.env.NEXT_PUBLIC_DEFAULT_REGION || "ma"}`
+
+    if (request.nextUrl.pathname !== previewPath) {
+      return NextResponse.redirect(new URL(previewPath, request.url))
+    }
+
+    return NextResponse.next()
+  }
+
   let redirectUrl = request.nextUrl.href
 
   let response = NextResponse.redirect(redirectUrl, 307)

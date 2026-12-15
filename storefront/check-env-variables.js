@@ -10,9 +10,12 @@ const requiredEnvs = [
 ]
 
 function checkEnvVariables() {
-  const missingEnvs = requiredEnvs.filter(function (env) {
-    return !process.env[env.key]
-  })
+  const infrastructureOnly = process.env.STOREFRONT_INFRASTRUCTURE_ONLY === "true"
+  const missingEnvs = infrastructureOnly
+    ? []
+    : requiredEnvs.filter(function (env) {
+        return !process.env[env.key]
+      })
 
   if (missingEnvs.length > 0) {
     console.error(

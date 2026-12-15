@@ -21,6 +21,10 @@
     {
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "bilal-shop-next-cache"
+    },
+    {
+      "binding": "IMAGE_BUCKET",
+      "bucket_name": "bilal-shop-images"
     }
   ],
   "durable_objects": {
@@ -44,6 +48,20 @@
       "binding": "NEXT_TAG_CACHE_D1",
       "database_name": "bilal-shop-storefront",
       "database_id": "a5062539-b4e4-44f0-91c2-22110680dd79"
+    },
+    {
+      "binding": "DB",
+      "database_name": "bilal-shop-db",
+      "database_id": "a7491853-6980-4554-809d-352628489678"
     }
-  ]
+  ],
+  "vectorize": [
+    {
+      "binding": "VECTORIZE",
+      "index_name": "bilal-shop-images-index"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  }
 }

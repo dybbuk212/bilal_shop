@@ -19,6 +19,9 @@ Le lockfile Yarn commun couvre le backend, le storefront et la base PostgreSQL l
 - Suppression du mot de passe PostgreSQL par défaut : `PGPASSWORD` est obligatoire et le mot de passe n’est plus écrit dans les logs.
 - Les fichiers `.env`, les mots de passe locaux et les données PostgreSQL sont exclus du dépôt et du ZIP.
 - Suppression complète de la route `/api/media` signalée par CodeQL : le serveur ne construit plus de requête sortante à partir d’une URL fournie par le visiteur.
+- Uploads `/api/images` protégés par un secret Bearer, limités à 5 Mio et aux signatures JPEG, PNG et WebP.
+- Requêtes D1 paramétrées, validation UUID, en-tête `nosniff` et nettoyage R2/D1 après un échec d’indexation.
+- Le mode `STOREFRONT_INFRASTRUCTURE_ONLY=true` permet un aperçu sans fabriquer de clé publishable Medusa.
 
 ## Alertes GitHub Dependabot
 
@@ -29,6 +32,7 @@ Des avis de dépréciation npm peuvent subsister dans des dépendances Medusa ou
 ## Vérifications effectuées
 
 - Build backend Medusa réussi.
-- Build OpenNext Cloudflare réussi depuis la racine du monorepo.
+- Build OpenNext Cloudflare réussi depuis la racine du monorepo en mode aperçu, sans clé Medusa.
 - ESLint : aucune erreur.
+- TypeScript strict ciblé sur le helper et les trois routes Cloudflare : aucune erreur.
 - Audit npm récursif de sécurité : aucun avis.
