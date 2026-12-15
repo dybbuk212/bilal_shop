@@ -61,11 +61,5 @@
   ],
   "ai": {
     "binding": "AI"
-  },
-  "vectorize": [
-    {
-      "binding": "VECTORIZE",
-      "index_name": "bilal-shop-images-index"
-    }
-  ]
+  }
 }
