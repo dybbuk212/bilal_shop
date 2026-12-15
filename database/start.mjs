@@ -1,6 +1,6 @@
 import EmbeddedPostgres from "embedded-postgres"
-import { existsSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { existsSync, realpathSync } from "node:fs"
+import { dirname, join, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -10,7 +10,17 @@ if (existsSync(envFile)) {
   process.loadEnvFile(envFile)
 }
 
-const dataDir = process.env.PGDATA_DIR || join(here, "data")
+const safeRootDir = realpathSync(here)
+let dataDir = resolve(safeRootDir, process.env.PGDATA_DIR || "data")
+if (dataDir !== safeRootDir && !dataDir.startsWith(safeRootDir + sep)) {
+  throw new Error("PGDATA_DIR doit se trouver dans le dossier database.")
+}
+if (existsSync(dataDir)) {
+  dataDir = realpathSync(dataDir)
+  if (dataDir !== safeRootDir && !dataDir.startsWith(safeRootDir + sep)) {
+    throw new Error("PGDATA_DIR doit se trouver dans le dossier database.")
+  }
+}
 const port = Number(process.env.PGPORT || 5432)
 const user = process.env.PGUSER || "bilalshop"
 const password = process.env.PGPASSWORD
