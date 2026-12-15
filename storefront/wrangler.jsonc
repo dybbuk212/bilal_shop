@@ -3,7 +3,10 @@
   "main": ".open-next/worker.js",
   "name": "bilal-shop-storefront",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -31,14 +34,16 @@
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["DOQueueHandler"]
+      "new_sqlite_classes": [
+        "DOQueueHandler"
+      ]
     }
   ],
   "d1_databases": [
     {
       "binding": "NEXT_TAG_CACHE_D1",
-      "database_name": "bilal-shop-next-tags",
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_name": "bilal-shop-storefront",
+      "database_id": "a5062539-b4e4-44f0-91c2-22110680dd79"
     }
   ]
 }

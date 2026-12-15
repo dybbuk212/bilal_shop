@@ -2,7 +2,7 @@
 
 ## Résultat
 
-Le 14 décembre 2026, la commande suivante se termine avec le code 0 et aucun avis :
+Le 15 décembre 2026, la commande suivante se termine avec le code 0 et aucun avis :
 
 ```bash
 yarn npm audit --recursive --all --no-deprecations
@@ -18,6 +18,7 @@ Le lockfile Yarn commun couvre le backend, le storefront et la base PostgreSQL l
 - Suppression des valeurs de secours `supersecret` : Medusa exige maintenant `JWT_SECRET` et `COOKIE_SECRET`.
 - Suppression du mot de passe PostgreSQL par défaut : `PGPASSWORD` est obligatoire et le mot de passe n’est plus écrit dans les logs.
 - Les fichiers `.env`, les mots de passe locaux et les données PostgreSQL sont exclus du dépôt et du ZIP.
+- Suppression complète de la route `/api/media` signalée par CodeQL : le serveur ne construit plus de requête sortante à partir d’une URL fournie par le visiteur.
 
 ## Alertes GitHub Dependabot
 

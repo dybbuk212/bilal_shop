@@ -7,7 +7,7 @@
 - PostgreSQL et Redis : services managés, hors Cloudflare Workers.
 - Domaines proposés : `bilalshop.ma` pour la boutique et `api.bilalshop.ma` pour Medusa.
 
-Medusa et PostgreSQL ne doivent pas être déployés dans le Worker du storefront. Cloudflare sert le frontend et peut aussi proxyfier l’API, mais le serveur Medusa reste une application Node.js distincte.
+Medusa et PostgreSQL ne doivent pas être déployés dans le Worker du storefront. Cloudflare sert le frontend et peut aussi proxyfier l’API, mais le serveur Medusa reste une application Node.js distincte. La base D1 sert uniquement au cache de tags OpenNext ; elle ne stocke pas les produits, clients ou commandes de Medusa.
 
 ## 1. Préparer le backend Medusa
 
@@ -65,10 +65,10 @@ corepack enable
 yarn install --immutable
 yarn workspace @bilal-shop/storefront exec wrangler login
 yarn workspace @bilal-shop/storefront exec wrangler r2 bucket create bilal-shop-next-cache
-yarn workspace @bilal-shop/storefront exec wrangler d1 create bilal-shop-next-tags
+yarn workspace @bilal-shop/storefront exec wrangler d1 create bilal-shop-storefront
 ```
 
-La commande D1 affiche un `database_id`. Le reporter dans `storefront/wrangler.jsonc` à la place de `00000000-0000-0000-0000-000000000000`.
+La commande D1 affiche un `database_id`. Le reporter dans `storefront/wrangler.jsonc`. Pour le compte actuel, la base `bilal-shop-storefront` et son identifiant sont déjà configurés avec le binding `NEXT_TAG_CACHE_D1`. Ne créez pas de binding `DB` ni de `schema.sql` : OpenNext initialise lui-même les tables nécessaires pendant `deploy` ou `preview`.
 
 Les bindings suivants sont déjà configurés :
 
@@ -81,7 +81,7 @@ OpenNext initialise la table D1 et remplit les caches pendant `deploy` ou `previ
 
 ## 3. Variables du storefront
 
-Utiliser `storefront/.env.cloudflare.example` comme référence. Dans Cloudflare, configurer les variables à deux endroits :
+Utiliser `storefront/.env.cloudflare.example` comme référence. Si **Build variables** affiche **None**, le build échouera notamment sur `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`. Dans Cloudflare, configurer les variables à deux endroits :
 
 - **Build variables and secrets** : nécessaires au build et à l’inlining des variables `NEXT_PUBLIC_...`.
 - **Runtime environment variables** : nécessaires à l’exécution du Worker.

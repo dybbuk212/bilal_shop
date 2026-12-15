@@ -76,13 +76,13 @@ Deploy command: yarn cloudflare:deploy:only
 Preview command: yarn workspace @bilal-shop/storefront exec wrangler preview
 ```
 
-Ces commandes exécutent OpenNext dans `storefront/`, où se trouvent `open-next.config.ts` et `wrangler.jsonc`.
+Ces commandes exécutent OpenNext dans `storefront/`, où se trouvent `open-next.config.ts` et `wrangler.jsonc`. La base D1 `bilal-shop-storefront` est liée avec `NEXT_TAG_CACHE_D1` pour le cache Next.js ; elle ne remplace pas le PostgreSQL de Medusa.
 
 ## Configuration importante
 
 - `MEDUSA_BACKEND_URL` côté storefront est l’URL joignable par le serveur Next.js.
 - `NEXT_PUBLIC_MEDUSA_BACKEND_URL` est l’URL publique utilisée par le navigateur et les images.
-- Le proxy `storefront/src/app/api/media/route.ts` accepte uniquement les fichiers `/static/` du backend public configuré.
+- Les images Medusa sont chargées directement depuis leur URL publique ; aucun proxy serveur ne relaie une URL fournie par le visiteur.
 - Les prix sont formatés avec la locale `fr-MA`.
 - Le fournisseur Medusa `pp_system_default` est présenté comme un paiement à la livraison.
 
